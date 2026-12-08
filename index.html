@@ -7,116 +7,153 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Next Pay</title>
-<meta name="claude:search" content="An iPhone-style paycheque calculator for an hourly job in Ontario, Canada. Pay settings come preset; enter the hours for a pay period and it shows the take-home pay and exact pay date, with vacation pay, car allowance, income tax, CPP and EI. Clean iOS look with grouped lists, a tab bar, dark mode, customizable settings, a shareable setup link and reset options."><meta name="apple-mobile-web-app-title" content="Next Pay">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="claude:search" content="An iPhone-style paycheque calculator for an hourly job in Ontario, Canada, in a frosted Liquid Glass look. Pay settings come preset; enter hours per week or per two-week period to see take-home pay and the exact pay date, with vacation pay, car allowance, income tax, CPP and EI. Animated, with dark mode, a glass transparency slider, customizable settings, a shareable setup link and resets.">
+<meta name="apple-mobile-web-app-title" content="Next Pay">
+<meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#05060a" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
-/* VOICE everyday money tool, calm and exact, like a built-in iOS app
-   IDEA the iOS Wallet / Health summary card: one big figure, grouped inset lists
-   PICTURE the take-home figure drawn large over a split bar of where the gross goes
-   COLOUR system grouped grey ground, white cards, iOS green for take-home, blue accent (user can change)
-   TYPE system SF Pro stack, Inter fallback
-   LAYOUT one column phone app with bottom tab bar; on wide screens the result card sits beside the inputs */
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#c6c6c8,#38383a);--fill:light-dark(#e9e9ee,#2c2c2e);--acc:#007aff;--green:light-dark(#248a3d,#30d158);--tax:light-dark(#ff9500,#ff9f0a);--cpp:light-dark(#af52de,#bf5af2);--ei:light-dark(#5ac8fa,#64d2ff);--red:light-dark(#ff3b30,#ff453a);--bar:light-dark(rgba(249,249,249,.86),rgba(22,22,24,.86))}
+/* VOICE everyday money tool, calm and exact, like a built-in iOS 27 app
+   IDEA Liquid Glass: frosted floating panes over soft colour light, with a glass-clarity slider
+   PICTURE take-home figure in big rounded numerals over a split bar of where the gross goes
+   COLOUR soft ambient wash (accent + green + teal) behind white glass; dark is the same at night
+   TYPE system SF Pro stack, SF Pro Rounded for figures
+   LAYOUT one column phone app with floating capsule tab bar; two columns from 760px */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f7,#05060a);--card:light-dark(#ffffff,#1d1e24);--ink:light-dark(#0b0b0f,#f5f5f7);--sub:light-dark(#5f6068,#9c9ca6);--sep:light-dark(rgba(60,60,67,.18),rgba(235,235,245,.14));--fill:light-dark(rgba(118,118,128,.14),rgba(118,118,128,.28));--rim:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.13));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16));--shadow:light-dark(rgba(30,35,60,.14),rgba(0,0,0,.5));--acc:#007aff;--green:light-dark(#1f8a3b,#32d74b);--tax:light-dark(#f08c00,#ff9f0a);--cpp:light-dark(#a54bd6,#bf5af2);--ei:light-dark(#1ea7d8,#64d2ff);--red:light-dark(#e5372c,#ff453a);--op:58%;--spring:cubic-bezier(.34,1.45,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-main{max-width:1000px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(16px,env(safe-area-inset-left,0px))}
+.amb{position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(42% 38% at 12% 8%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 70%),radial-gradient(40% 36% at 92% 30%,color-mix(in srgb,#34c759 34%,transparent),transparent 70%),radial-gradient(50% 40% at 30% 92%,color-mix(in srgb,#5ac8fa 32%,transparent),transparent 70%),radial-gradient(36% 30% at 85% 88%,color-mix(in srgb,#ff9f0a 22%,transparent),transparent 70%)}
+main{max-width:1000px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 110px) max(16px,env(safe-area-inset-left,0px))}
 h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;font-weight:700;margin:8px 4px 2px}
-.lede{color:var(--sub);margin:0 4px 18px;font-size:15px}
-h2{font-size:13px;font-weight:400;color:var(--sub);margin:22px 16px 7px;text-transform:none}
+.lede{color:var(--sub);margin:0 4px 14px;font-size:15px}
+h2{font-size:13px;font-weight:500;color:var(--sub);margin:22px 18px 8px}
 .grid{display:grid;gap:0 24px}
 @media(min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.stick{position:sticky;top:16px}}
-@media(max-width:759px){#v-calc .grid{display:flex;flex-direction:column}#v-calc .grid>div{display:contents}.o1{order:1}.o2{order:2;margin-top:22px}.o3{order:3}.o4{order:4}}
-.card{background:var(--card);border-radius:14px;overflow:hidden}
-.hero{padding:18px 18px 16px}
+@media(max-width:759px){#v-calc .grid{display:flex;flex-direction:column}#v-calc .grid>div{display:contents}.o1{order:1}.o2{order:2;margin-top:18px}.o3{order:3}.o4{order:4}}
+.glass,.card{background:color-mix(in srgb,var(--card) var(--op),transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--rim);box-shadow:inset 0 1px 0 var(--hi),inset 0 -1px 0 color-mix(in srgb,var(--hi) 30%,transparent),0 12px 32px -14px var(--shadow)}
+.card{border-radius:26px;overflow:hidden}
+.hero{padding:20px 20px 18px;position:relative}
+.hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,color-mix(in srgb,var(--hi) 55%,transparent),transparent 38%)}
 .paydate{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .pd-l{font-size:15px;color:var(--sub)}
 .pd-d{font-size:22px;font-weight:600;letter-spacing:-.01em}
-.pill{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;white-space:nowrap}
-.big{font-size:clamp(46px,13vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1;margin:18px 0 4px;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-size:13px;font-weight:600;padding:6px 11px;border-radius:99px;white-space:nowrap;border:.5px solid color-mix(in srgb,var(--acc) 25%,transparent)}
+.big{font:700 clamp(48px,14vw,68px)/1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;letter-spacing:-.03em;margin:18px 0 6px;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap;transition:color .3s}
 .big small{font-size:.5em;font-weight:600}
 .cap{font-size:15px;color:var(--sub)}
 .split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:16px 0 10px;background:var(--fill);gap:2px}
-.split i{display:block;height:100%;transition:width .35s ease}
+.split i{display:block;height:100%;width:0;transition:width .7s var(--spring)}
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub)}
 .key b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.note{font-size:13px;color:var(--sub);margin:8px 16px 0;line-height:1.4}
-.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px;position:relative}
-.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.note{font-size:13px;color:var(--sub);margin:8px 18px 0;line-height:1.4}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 18px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:18px;right:0;border-top:.5px solid var(--sep)}
 .row .lab{flex:1}
 .row .lab small{display:block;font-size:13px;color:var(--sub)}
 .row .val{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
 .row.tot .lab,.row.tot .val{font-weight:600;color:var(--ink)}
 .row.net .val{color:var(--green);font-weight:700}
-.neg{color:var(--sub)}
+#breakdown .row{animation:rise .45s var(--ease) both}
 input,select{font:inherit;font-size:17px;color:var(--ink);background:transparent;border:0;text-align:right;width:7.5em;padding:6px 0;outline:none}
 input[type=date]{width:auto;min-height:32px}
 input:focus{color:var(--acc)}
-.row:focus-within{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.row:focus-within{background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .unit{color:var(--sub);white-space:nowrap}
-.step{display:flex;background:var(--fill);border-radius:9px;overflow:hidden;flex:none}
-.step button{width:44px;height:34px;border:0;background:none;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
-.step button+button{border-left:.5px solid var(--sep)}
-.step button:active{background:var(--sep)}
-.hours{display:flex;align-items:center;gap:10px;padding:14px 16px}
-.hours input{font-size:40px;font-weight:600;text-align:left;width:100%;letter-spacing:-.02em;padding:0;font-variant-numeric:tabular-nums}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:99px;margin-bottom:4px}
+.seg .th{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:inset 0 1px 0 var(--hi),0 3px 10px -2px var(--shadow);transition:transform .45s var(--spring)}
+.seg[data-v=bi] .th{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--sub);min-height:40px;border-radius:99px;cursor:pointer;transition:color .3s}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.step{display:flex;gap:8px;flex:none}
+.step button{width:46px;height:46px;border-radius:50%;border:.5px solid var(--rim);background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:inset 0 1px 0 var(--hi),0 4px 12px -6px var(--shadow);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;transition:transform .35s var(--spring)}
+.step button:active{transform:scale(.86)}
+.hours{display:flex;align-items:center;gap:10px;padding:16px 18px}
+.hours input{font:600 42px/1.1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;text-align:left;width:100%;letter-spacing:-.02em;padding:0;font-variant-numeric:tabular-nums}
 .hours .lab2{font-size:13px;color:var(--sub)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px}
-.nav button,.link{background:none;border:0;color:var(--acc);font:inherit;font-size:17px;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;border-radius:10px}
+.bump{animation:bump .4s var(--spring)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px}
+.nav button{background:none;border:0;color:var(--acc);font-size:26px;min-height:46px;min-width:46px;border-radius:50%;cursor:pointer;transition:transform .35s var(--spring),background .2s}
+.nav button:active{transform:scale(.85);background:var(--fill)}
 .nav button:disabled{color:var(--sep)}
 .nav .mid{text-align:center;font-size:15px}
 .nav .mid b{display:block;font-size:17px;font-weight:600}
-.btn{display:block;width:100%;background:var(--card);border:0;color:var(--acc);font:inherit;font-size:17px;min-height:48px;padding:0 16px;text-align:left;cursor:pointer;position:relative}
-.btn+.btn::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.btn{display:block;width:100%;background:none;border:0;color:var(--acc);font:inherit;font-size:17px;min-height:50px;padding:0 18px;text-align:left;cursor:pointer;position:relative;transition:background .2s}
+.btn+.btn::before{content:"";position:absolute;top:0;left:18px;right:0;border-top:.5px solid var(--sep)}
 .btn.danger{color:var(--red)}
 .btn:active{background:var(--fill)}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;transition:background .2s;flex:none;padding:0}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
-.sw:checked{background:#34c759}.sw:checked::after{transform:translateX(20px)}
-.dots{display:flex;gap:10px}
-.dots button{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px var(--card)}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;transition:background .25s;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.25);transition:transform .4s var(--spring),width .2s}
+.sw:active::after{width:34px}
+.sw:checked{background:#34c759}.sw:checked::after{transform:translateX(20px)}.sw:checked:active::after{transform:translateX(14px)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none;padding:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--p,40%),var(--fill) var(--p,40%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 0 0 .5px rgba(0,0,0,.05)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 18px 14px;font-size:13px;color:var(--sub)}
+.dots{display:flex;gap:10px;flex-wrap:wrap}
+.dots button{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);transition:transform .35s var(--spring)}
+.dots button:active{transform:scale(.8)}
 .dots button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
-details summary{list-style:none;cursor:pointer;color:var(--acc);padding:12px 16px;min-height:44px}
+details summary{list-style:none;cursor:pointer;color:var(--acc);padding:13px 18px;min-height:46px}
 details summary::-webkit-details-marker{display:none}
 details[open] summary{border-bottom:.5px solid var(--sep)}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:0;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px);z-index:5}
-.tabs button{flex:0 1 200px;background:none;border:0;color:var(--sub);font:inherit;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;cursor:pointer}
+.tabs{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;width:min(300px,calc(100% - 48px));padding:5px;border-radius:99px;z-index:5}
+.tabs .th{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 0 1px 0 var(--hi);transition:transform .5s var(--spring)}
+.tabs[data-t=set] .th{transform:translateX(100%)}
+.tabs button{position:relative;z-index:1;background:none;border:0;color:var(--sub);font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;justify-content:center;cursor:pointer;border-radius:99px;transition:color .3s,transform .35s var(--spring)}
+.tabs button:active{transform:scale(.92)}
 .tabs button[aria-selected=true]{color:var(--acc)}
-.tabs svg{width:26px;height:26px}
+.tabs svg{width:25px;height:25px}
 [hidden]{display:none!important}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9;padding:24px}
-.alert{background:var(--bar);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:14px;width:270px;text-align:center;overflow:hidden}
-.alert p{margin:0;padding:18px 16px 16px;font-size:13px}
+.view-in{animation:viewin .5s var(--ease) both}
+.view-in .card{animation:rise .55s var(--ease) both}
+.view-in .card:nth-of-type(2){animation-delay:.04s}
+.in-l{animation:inl .45s var(--ease) both}.in-r{animation:inr .45s var(--ease) both}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;z-index:9;padding:24px;animation:fade .25s ease both}
+.alert{border-radius:28px;width:280px;text-align:center;overflow:hidden;animation:pop .45s var(--spring) both}
+.alert p{margin:0;padding:20px 18px 16px;font-size:13px}
 .alert p b{display:block;font-size:17px;margin-bottom:4px}
-.alert .acts{display:flex;border-top:.5px solid var(--sep)}
-.alert .acts button{flex:1;min-height:44px;background:none;border:0;font:inherit;font-size:17px;color:var(--acc);cursor:pointer}
-.alert .acts button+button{border-left:.5px solid var(--sep);font-weight:600}
-.alert .acts .d{color:var(--red)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;z-index:10;transition:opacity .3s}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.alert .acts{display:flex;gap:8px;padding:0 12px 12px}
+.alert .acts button{flex:1;min-height:46px;border:0;border-radius:99px;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--fill);cursor:pointer;transition:transform .3s var(--spring)}
+.alert .acts button:active{transform:scale(.94)}
+.alert .acts .d{color:#fff;background:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);color:var(--ink);padding:11px 18px;border-radius:99px;font-size:15px;font-weight:600;z-index:10;animation:toast .5s var(--spring) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes viewin{from{opacity:0}to{opacity:1}}
+@keyframes inl{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes inr{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+@keyframes toast{from{opacity:0;transform:translate(-50%,20px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(prefers-reduced-transparency:reduce){:root{--op:100%!important}}
+@media(prefers-contrast:more){:root{--op:100%!important;--rim:var(--sep)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="amb" aria-hidden="true"></div>
 <main>
 <section id="v-calc">
   <h1 id="appTitle">Next Pay</h1>
-  <p class="lede" id="lede">Enter your hours to see what lands in your account.</p>
+  <p class="lede">Enter your hours to see what lands in your account.</p>
   <div class="grid">
     <div class="stick">
      <div class="o2">
-      <div class="card hero" aria-live="polite">
+      <div class="card hero" id="heroCard" aria-live="polite">
         <div class="paydate">
-          <div><div class="pd-l">Pay date</div><div class="pd-d" id="pdDate">Fri, Dec 11, 2026</div></div>
+          <div><div class="pd-l" id="pdLab">Pay date</div><div class="pd-d" id="pdDate">Fri, Dec 11, 2026</div></div>
           <span class="pill" id="pdIn">In 3 days</span>
         </div>
-        <div class="big" id="net">$0<small>.00</small></div>
-        <div class="cap" id="netCap">Take-home pay · from $0.00 gross</div>
+        <div class="big" id="net">$–<small>.––</small></div>
+        <div class="cap" id="netCap">Enter your hours to see your take-home pay</div>
         <div class="split" id="split"></div>
         <div class="key" id="key"></div>
       </div>
@@ -125,18 +162,23 @@ details[open] summary{border-bottom:.5px solid var(--sep)}
      <div class="o4">
       <h2>Breakdown</h2>
       <div class="card" id="breakdown"></div>
-      <p class="note">An estimate using the CRA payroll formula for Ontario (2026 rates). Your real cheque can differ by a few cents.</p>
+      <p class="note" id="calcNote">An estimate using the CRA payroll formula for Ontario (2026 rates). Your real cheque can differ by a few cents.</p>
      </div>
     </div>
     <div>
      <div class="o1">
-      <h2 style="margin-top:4px">Pay period</h2>
-      <div class="card nav">
-        <button id="prev" aria-label="Previous pay period">‹</button>
-        <div class="mid"><b id="perRange">Nov 23 – Dec 6</b><span id="perTag" class="cap">Upcoming</span></div>
-        <button id="next" aria-label="Next pay period">›</button>
+      <div class="seg glass" id="seg" data-v="bi" role="group" aria-label="Show pay for">
+        <span class="th"></span>
+        <button data-v="wk" aria-pressed="false">Weekly</button>
+        <button data-v="bi" aria-pressed="true">Bi-weekly</button>
       </div>
-      <h2>Hours worked this period</h2>
+      <h2 id="perHead">Pay period</h2>
+      <div class="card nav">
+        <button id="prev" aria-label="Previous">‹</button>
+        <div class="mid" id="perMid"><b id="perRange">Nov 23 – Dec 6</b><span id="perTag" class="cap">Upcoming pay</span></div>
+        <button id="next" aria-label="Next">›</button>
+      </div>
+      <h2 id="hrsHead">Hours worked this period</h2>
       <div class="card">
         <div class="hours">
           <div style="flex:1"><input id="hrs" type="number" inputmode="decimal" min="0" step="0.25" placeholder="0" aria-label="Regular hours"><div class="lab2" id="hrsSub">regular hours × $18.25</div></div>
@@ -171,14 +213,21 @@ details[open] summary{border-bottom:.5px solid var(--sep)}
         <label class="row"><span class="lab">Hourly rate</span><span class="unit">$</span><input data-k="rate" type="number" inputmode="decimal" step="0.01" min="0"></label>
         <label class="row"><span class="lab">Vacation pay</span><input data-k="vacPct" type="number" inputmode="decimal" step="0.01" min="0"><span class="unit">%</span></label>
         <label class="row"><span class="lab">Overtime multiplier</span><input data-k="otMult" type="number" inputmode="decimal" step="0.05" min="1"><span class="unit">×</span></label>
-        <label class="row"><span class="lab">Car allowance<small>default per period</small></span><span class="unit">$</span><input data-k="car" type="number" inputmode="decimal" step="0.01" min="0"></label>
+        <label class="row"><span class="lab">Car allowance<small>per pay cheque</small></span><span class="unit">$</span><input data-k="car" type="number" inputmode="decimal" step="0.01" min="0"></label>
       </div>
       <h2>Schedule</h2>
       <div class="card">
         <label class="row"><span class="lab">A past period ended</span><input data-k="anchor" type="date"></label>
         <label class="row"><span class="lab">Paid after period ends</span><input data-k="payLag" type="number" inputmode="numeric" step="1" min="0"><span class="unit">days</span></label>
-        <label class="row"><span class="lab">Period length</span><select data-k="len"><option value="14">Every 2 weeks</option><option value="7">Every week</option></select></label>
+        <label class="row"><span class="lab">How often you're paid</span><select data-k="len"><option value="14">Every 2 weeks</option><option value="7">Every week</option></select></label>
         <label class="row"><span class="lab">Pay early on holidays<small>moves weekend and bank-holiday pay dates to the business day before</small></span><input data-k="shift" type="checkbox" class="sw"></label>
+      </div>
+      <h2>Look</h2>
+      <div class="card">
+        <label class="row" style="padding-bottom:0"><span class="lab">Liquid Glass<small>how see-through the panels are</small></span></label>
+        <div class="slide"><span>Clear</span><input id="glass" type="range" min="0" max="100" step="1" aria-label="Glass transparency"><span>Tinted</span></div>
+        <label class="row"><span class="lab">App name</span><input data-k="title" type="text" maxlength="24" style="width:9em"></label>
+        <div class="row" style="flex-wrap:wrap;padding-bottom:14px"><span class="lab" style="flex-basis:100%">Accent colour</span><div class="dots" id="dots"></div></div>
       </div>
     </div>
     <div>
@@ -197,11 +246,6 @@ details[open] summary{border-bottom:.5px solid var(--sep)}
           <label class="row"><span class="lab">Canada employment amount</span><span class="unit">$</span><input data-k="cea" type="number" inputmode="numeric" step="1"></label>
         </details>
       </div>
-      <h2>Look</h2>
-      <div class="card">
-        <label class="row"><span class="lab">App name</span><input data-k="title" type="text" maxlength="24" style="width:9em"></label>
-        <div class="row"><span class="lab">Accent colour</span><div class="dots" id="dots"></div></div>
-      </div>
       <h2>Share</h2>
       <div class="card">
         <button class="btn" id="shareSetup">Share my setup</button>
@@ -218,17 +262,18 @@ details[open] summary{border-bottom:.5px solid var(--sep)}
 </section>
 </main>
 
-<nav class="tabs" role="tablist">
+<nav class="tabs glass" id="tabs" data-t="calc" role="tablist">
+  <span class="th"></span>
   <button role="tab" id="t-calc" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5zM7 6v3h10V6zm0 6v2h2v-2zm4 0v2h2v-2zm4 0v6h2v-6zM7 16v2h2v-2zm4 0v2h2v-2z"/></svg>Calculate</button>
   <button role="tab" id="t-set" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 2h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.8l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8V9.3l-2-1.8 1.7-2.9 2.5.9 1.6-.9zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7"/></svg>Settings</button>
 </nav>
-<div class="sheet" id="sheet" hidden><div class="alert" role="alertdialog" aria-modal="true"><p id="sheetMsg"></p><div class="acts"><button id="sheetNo">Cancel</button><button id="sheetYes" class="d">Reset</button></div></div></div>
-<div class="toast" id="toast" hidden></div>
+<div class="sheet" id="sheet" hidden><div class="alert glass" role="alertdialog" aria-modal="true"><p id="sheetMsg"></p><div class="acts"><button id="sheetNo">Cancel</button><button id="sheetYes" class="d">Reset</button></div></div></div>
+<div class="toast glass" id="toast" hidden></div>
 
 <script>
 {
 /* ---- CALC START ---- */
-const DEFAULTS={rate:18.25,vacPct:4,otMult:1.5,car:27,anchor:"2026-11-22",payLag:5,len:"14",shift:true,doTax:true,doCpp:true,doEi:true,fedClaim:16452,onClaim:12989,cppRate:5.95,cppEx:3500,eiRate:1.63,cea:1501,title:"Next Pay",accent:"#007aff"};
+const DEFAULTS={rate:18.25,vacPct:4,otMult:1.5,car:27,anchor:"2026-11-22",payLag:5,len:"14",shift:true,doTax:true,doCpp:true,doEi:true,fedClaim:16452,onClaim:12989,cppRate:5.95,cppEx:3500,eiRate:1.63,cea:1501,title:"Next Pay",accent:"#007aff",view:"bi",glass:40};
 /* 2026 CRA payroll tables (T4127) */
 const FED={t:[0,58523,117045,181440,258482],r:[.14,.205,.26,.29,.33]};
 const ONT={t:[0,53891,107785,150000,220000],r:[.0505,.0915,.1116,.1216,.1316],sur1:5818,sur2:7446,red:300};
@@ -267,8 +312,9 @@ function calc(s,inp){
 const KEY="nextpay.v1";
 let S={...DEFAULTS},H={},off=0;
 try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,d.s||{});H=d.h||{};}catch(e){}
+let setupLoaded=false;
 /* A shared setup link (#setup=...) brings settings, never hours */
-try{const m=location.hash.match(/^#setup=([\w\-]+)/);if(m){const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));for(const k in j)if(k in DEFAULTS&&typeof j[k]===typeof DEFAULTS[k])S[k]=j[k];try{localStorage.setItem(KEY,JSON.stringify({s:S,h:H}));}catch(e){}history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>toast("Setup loaded"),300);}}catch(e){}
+try{const m=location.hash.match(/^#setup=([\w\-]+)/);if(m){const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));for(const k in j)if(k in DEFAULTS&&typeof j[k]===typeof DEFAULTS[k])S[k]=j[k];try{localStorage.setItem(KEY,JSON.stringify({s:S,h:H}));}catch(e){}history.replaceState(null,"",location.pathname+location.search);setupLoaded=true;}}catch(e){}
 delete S.usualHours;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:S,h:H}));}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -278,6 +324,8 @@ const parse=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const fmt=(d,o)=>d.toLocaleDateString("en-CA",o);
 const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate());};
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+const anim=(el,cls)=>{if(calm.matches||!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);};
 
 function nthMon(y,m,k){const d=new Date(y,m,1);const f=(8-d.getDay())%7;return new Date(y,m,1+f+7*(k-1));}
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da);}
@@ -309,56 +357,96 @@ function period(k){
   if(S.shift){let d=pay,why=null;while(d.getDay()===0||d.getDay()===6||holName(d)){why=why||holName(d)||(d.getDay()===0?"a Sunday":"a Saturday");d=add(d,-1);}if(+d!==+pay){moved={from:pay,why};pay=d;}}
   return{idx,start,end,pay,moved,key:ymd(end)};
 }
+/* Weekly view: each two-week pay period split into week 1 and week 2 */
+const weekly=()=>S.view==="wk"&&+S.len===14;
+function week(k){const q=Math.floor(k/2),half=k-2*q,p=period(q),start=add(p.start,half*7),end=add(start,6);return{...p,start,end,half,key:ymd(end)+"w"};}
+const cur=()=>weekly()?week(off):period(off);
+const weekKeys=p=>[ymd(add(p.start,6))+"w",ymd(p.end)+"w"];
 
-function inputs(p){const h=H[p.key]||{};return{hrs:h.hrs??"",ot:h.ot??"",car:h.car??S.car,stat:h.stat??"",oth:h.oth??""};}
+function inputs(p){
+  if(p.key.endsWith("w")){const h=H[p.key]||{};return{hrs:h.hrs??"",ot:h.ot??"",car:h.car??r2(S.car/2),stat:h.stat??"",oth:h.oth??"",from:false};}
+  const h=H[p.key];if(h)return{hrs:h.hrs??"",ot:h.ot??"",car:h.car??S.car,stat:h.stat??"",oth:h.oth??"",from:false};
+  const ws=weekKeys(p).map(k=>H[k]).filter(Boolean);
+  if(+S.len===14&&ws.length){const sum=f=>{const t=ws.reduce((a,w)=>a+(parseFloat(w[f])||0),0);return t?String(r2(t)):"";};return{hrs:sum("hrs"),ot:sum("ot"),car:S.car,stat:sum("stat"),oth:sum("oth"),from:true};}
+  return{hrs:"",ot:"",car:S.car,stat:"",oth:"",from:false};
+}
+const calcFor=(p,inp)=>calc(p.key.endsWith("w")?{...S,len:"7"}:S,inp);
+
+let shown=null,raf=0;
+function drawNet(v){const[w,d]=v.toFixed(2).split(".");$("net").innerHTML="$"+Number(w).toLocaleString("en-CA")+"<small>."+d+"</small>";}
+function countTo(to){
+  cancelAnimationFrame(raf);
+  const from=shown??0;shown=to;
+  if(calm.matches||Math.abs(to-from)<.005){drawNet(to);return;}
+  const t0=performance.now(),dur=650;
+  const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);drawNet(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(tick);};
+  raf=requestAnimationFrame(tick);
+}
+
+function applyLook(){
+  const r=document.documentElement.style;
+  r.setProperty("--acc",S.accent);
+  r.setProperty("--op",(28+(+S.glass||0)*.72).toFixed(0)+"%");
+  $("glass").value=S.glass;$("glass").style.setProperty("--p",S.glass+"%");
+  $("appTitle").textContent=S.title||"Next Pay";document.title=S.title||"Next Pay";
+}
 
 function render(){
-  document.documentElement.style.setProperty("--acc",S.accent);
-  $("appTitle").textContent=S.title||"Next Pay";document.title=S.title||"Next Pay";
-  const p=period(off),inp=inputs(p),c=calc(S,inp);
+  applyLook();
+  const wk=weekly();
+  $("seg").hidden=+S.len!==14;
+  $("seg").dataset.v=wk?"wk":"bi";
+  $("seg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="wk")===wk)));
+  const p=cur(),inp=inputs(p),c=calcFor(p,inp);
   for(const k of["hrs","ot","car","stat","oth"])if(document.activeElement!==$(k))$(k).value=inp[k]===""?"":inp[k];
-  $("hrsSub").textContent="regular hours × "+money(+S.rate);
+  $("perHead").textContent=wk?"Week":"Pay period";
+  $("hrsHead").textContent=wk?"Hours worked this week":"Hours worked this period";
+  $("hrsSub").textContent=(inp.from?"added up from your weekly hours":"regular hours")+" × "+money(+S.rate);
   $("otSub").textContent="at "+S.otMult+"× rate";
+  $("pdLab").textContent=wk?"Paid on":"Pay date";
   $("pdDate").textContent=fmt(p.pay,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
   const days=Math.round((p.pay-today())/864e5);
   $("pdIn").textContent=days===0?"Today":days===1?"Tomorrow":days>1?"In "+days+" days":Math.abs(days)+(days===-1?" day ago":" days ago");
   $("perRange").textContent=fmt(p.start,{month:"short",day:"numeric"})+" – "+fmt(p.end,{month:"short",day:"numeric"});
-  $("perTag").textContent=off===0?"Upcoming pay":off>0?off+" period"+(off>1?"s":"")+" ahead":Math.abs(off)+" period"+(off<-1?"s":"")+" back";
-  $("prev").disabled=off<=-26;$("next").disabled=off>=26;
+  const unit=wk?"week":"period",ago=Math.abs(off);
+  $("perTag").textContent=wk?"Week "+(p.half+1)+" of 2 · "+(Math.floor(off/2)===0?"upcoming pay":fmt(p.pay,{month:"short",day:"numeric"})+" cheque"):off===0?"Upcoming pay":ago+" "+unit+(ago>1?"s":"")+(off>0?" ahead":" back");
+  $("prev").disabled=off<=(wk?-52:-26);$("next").disabled=off>=(wk?52:26);
+  $("prev").setAttribute("aria-label","Previous "+unit);$("next").setAttribute("aria-label","Next "+unit);
   $("shiftNote").hidden=!p.moved;
   if(p.moved)$("shiftNote").textContent="Moved earlier from "+fmt(p.moved.from,{weekday:"long",month:"short",day:"numeric"})+", which is "+p.moved.why+".";
   const empty=!(parseFloat(inp.hrs)>0);
-  const [w,d]=c.net.toFixed(2).split(".");
-  $("net").innerHTML=empty?"$–<small>.––</small>":"$"+Number(w).toLocaleString("en-CA")+"<small>."+d+"</small>";
+  if(empty){cancelAnimationFrame(raf);shown=0;$("net").innerHTML="$–<small>.––</small>";}else countTo(c.net);
   $("net").style.color=empty?"var(--sub)":"";
-  $("netCap").textContent=empty?"Enter your hours to see your take-home pay":"Take-home pay · from "+money(c.gross)+" gross";
+  $("netCap").textContent=empty?"Enter your hours to see your take-home pay":(wk?"This week's take-home":"Take-home pay")+" · from "+money(c.gross)+" gross";
   const parts=[["Take-home",c.net,"var(--green)"],["Income tax",c.tax,"var(--tax)"],["CPP",c.cpp,"var(--cpp)"],["EI",c.ei,"var(--ei)"]];
-  $("split").innerHTML=c.gross>0?parts.map(([,v,col])=>`<i style="width:${(v/c.gross*100).toFixed(2)}%;background:${col}"></i>`).join(""):"";
-  $("key").innerHTML=parts.map(([n,v,col])=>`<span><b style="background:${col}"></b>${n} ${c.gross>0?Math.round(v/c.gross*100):0}%</span>`).join("");
-  const row=(l,v,cls="",sub="")=>`<div class="row ${cls}"><span class="lab">${l}${sub?`<small>${sub}</small>`:""}</span><span class="val">${v}</span></div>`;
-  const ln=[];
-  ln.push(row("Regular",money(c.reg),"",(parseFloat(inp.hrs)||0)+" h × "+money(+S.rate)));
-  if(c.ot)ln.push(row("Overtime",money(c.ot)));
-  if(c.stat)ln.push(row("Stat holiday",money(c.stat)));
-  ln.push(row("Vacation pay",money(c.vac),"",S.vacPct+"%"));
-  if(c.car)ln.push(row("Car allowance",money(c.car)));
-  if(c.oth)ln.push(row("Other",money(c.oth)));
-  ln.push(row("Gross pay",money(c.gross),"tot"));
-  ln.push(row("Income tax","−"+money(c.tax),"","Federal "+money(c.fed)+" · Ontario "+money(c.prov)));
-  ln.push(row("CPP","−"+money(c.cpp)));
-  ln.push(row("EI","−"+money(c.ei)));
-  ln.push(row("Net pay",money(c.net),"tot net"));
-  $("breakdown").innerHTML=empty?row("Your breakdown appears here once you enter hours","—"):ln.join("");
-  if(empty){$("split").innerHTML="";$("key").innerHTML=parts.map(([n,,col])=>`<span><b style="background:${col}"></b>${n}</span>`).join("");}
-  return{p,c};
+  const bar=$("split");
+  if(bar.children.length!==4)bar.innerHTML=parts.map(([,,col])=>`<i style="background:${col}"></i>`).join("");
+  requestAnimationFrame(()=>parts.forEach(([,v],i)=>{bar.children[i].style.width=empty||!c.gross?"0%":(v/c.gross*100).toFixed(2)+"%";}));
+  $("key").innerHTML=parts.map(([n,v,col])=>`<span><b style="background:${col}"></b>${n}${empty||!c.gross?"":" "+Math.round(v/c.gross*100)+"%"}</span>`).join("");
+  const row=(l,v,cls="",sub="",i=0)=>`<div class="row ${cls}" style="animation-delay:${i*28}ms"><span class="lab">${l}${sub?`<small>${sub}</small>`:""}</span><span class="val">${v}</span></div>`;
+  const ln=[["Regular",money(c.reg),"",(parseFloat(inp.hrs)||0)+" h × "+money(+S.rate)]];
+  if(c.ot)ln.push(["Overtime",money(c.ot)]);
+  if(c.stat)ln.push(["Stat holiday",money(c.stat)]);
+  ln.push(["Vacation pay",money(c.vac),"",S.vacPct+"%"]);
+  if(c.car)ln.push(["Car allowance",money(c.car)]);
+  if(c.oth)ln.push(["Other",money(c.oth)]);
+  ln.push(["Gross pay",money(c.gross),"tot"],["Income tax","−"+money(c.tax),"","Federal "+money(c.fed)+" · Ontario "+money(c.prov)],["CPP","−"+money(c.cpp)],["EI","−"+money(c.ei)],["Net pay",money(c.net),"tot net"]);
+  const sig=empty?"empty":ln.map(l=>l[1]).join("|");
+  if($("breakdown").dataset.sig!==sig){$("breakdown").dataset.sig=sig;$("breakdown").innerHTML=empty?row("Your breakdown appears here once you enter hours","—"):ln.map((l,i)=>row(l[0],l[1],l[2],l[3],i)).join("");}
+  $("calcNote").textContent=wk?"Weekly figures are taxed as one week's pay. Your two-week cheque is close to the sum of both weeks. Estimate uses the CRA payroll formula for Ontario (2026 rates).":"An estimate using the CRA payroll formula for Ontario (2026 rates). Your real cheque can differ by a few cents.";
+  return{p,c,wk};
 }
 
 function bindCalc(){
-  for(const k of["hrs","ot","car","stat","oth"])$(k).addEventListener("input",e=>{const p=period(off);H[p.key]={...inputs(p),[k]:e.target.value};save();render();});
-  document.querySelectorAll(".step button").forEach(b=>b.addEventListener("click",()=>{const p=period(off),i=inputs(p);const v=Math.max(0,(parseFloat(i.hrs)||0)+ +b.dataset.d);H[p.key]={...i,hrs:String(v)};save();render();}));
-  $("prev").onclick=()=>{off--;render();};$("next").onclick=()=>{off++;render();};
-  $("copy").onclick=async()=>{const{p,c}=render();const t=`${S.title||"Next Pay"}: ${money(c.net)} on ${fmt(p.pay,{weekday:"long",month:"long",day:"numeric",year:"numeric"})} (period ${fmt(p.start,{month:"short",day:"numeric"})}–${fmt(p.end,{month:"short",day:"numeric"})}). Gross ${money(c.gross)}, tax ${money(c.tax)}, CPP ${money(c.cpp)}, EI ${money(c.ei)}.`;try{await navigator.clipboard.writeText(t);toast("Copied");}catch(e){toast("Copy isn't allowed here");}};
-  $("clearPer").onclick=()=>ask("Reset this period?","Hours and extras for this pay period go back to your usual values.","Reset",()=>{delete H[period(off).key];save();render();toast("Period reset");});
+  for(const k of["hrs","ot","car","stat","oth"])$(k).addEventListener("input",e=>{const p=cur();const i=inputs(p);delete i.from;H[p.key]={...i,[k]:e.target.value};save();render();});
+  document.querySelectorAll(".step button").forEach(b=>b.addEventListener("click",()=>{const p=cur(),i=inputs(p);delete i.from;const v=Math.max(0,(parseFloat(i.hrs)||0)+ +b.dataset.d);H[p.key]={...i,hrs:String(v)};save();render();anim($("hrs"),"bump");}));
+  const go=d=>{off+=d;render();anim($("perMid"),d<0?"in-l":"in-r");anim($("heroCard"),d<0?"in-l":"in-r");};
+  $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+  $("seg").onclick=e=>{const v=e.target.closest("button")?.dataset.v;if(!v||v===S.view)return;
+    S.view=v;off=v==="wk"?off*2:Math.floor(off/2);
+    save();render();anim($("heroCard"),"in-r");};
+  $("copy").onclick=async()=>{const{p,c,wk}=render();const t=`${S.title||"Next Pay"}: ${money(c.net)} ${wk?"for the week of "+fmt(p.start,{month:"short",day:"numeric"})+", paid":"on"} ${fmt(p.pay,{weekday:"long",month:"long",day:"numeric",year:"numeric"})} (${fmt(p.start,{month:"short",day:"numeric"})}–${fmt(p.end,{month:"short",day:"numeric"})}). Gross ${money(c.gross)}, tax ${money(c.tax)}, CPP ${money(c.cpp)}, EI ${money(c.ei)}.`;try{await navigator.clipboard.writeText(t);toast("Copied");}catch(e){toast("Copy isn't allowed here");}};
+  $("clearPer").onclick=()=>ask(weekly()?"Reset this week?":"Reset this period?","Hours and extras go back to empty and default values.","Reset",()=>{delete H[cur().key];save();render();toast("Reset");});
 }
 
 const ACCENTS=["#007aff","#34c759","#ff9500","#ff2d55","#af52de","#5856d6","#30b0c7"];
@@ -371,9 +459,11 @@ function bindSet(){
       else if(el.type==="number"){const v=parseFloat(el.value);if(isNaN(v))return;S[k]=v;}
       else if(el.type==="date"){if(!el.value)return;S[k]=el.value;}
       else S[k]=el.value;
+      if(k==="len"||k==="anchor"||k==="payLag")off=0;
       save();render();
     });
   });
+  $("glass").addEventListener("input",e=>{S.glass=+e.target.value;save();applyLook();});
   const dots=()=>{$("dots").innerHTML=ACCENTS.map(c=>`<button style="background:${c}" aria-label="Accent ${c}" aria-pressed="${c===S.accent}" data-c="${c}"></button>`).join("");};
   dots();$("dots").onclick=e=>{const c=e.target.dataset.c;if(c){S.accent=c;save();dots();render();}};
   $("shareSetup").onclick=async()=>{
@@ -383,19 +473,26 @@ function bindSet(){
     try{if(navigator.share){await navigator.share({title:S.title||"Next Pay",url});return;}}catch(e){if(e&&e.name==="AbortError")return;}
     try{await navigator.clipboard.writeText(url);toast("Link copied");}catch(e){toast("Couldn't share here");}
   };
-  $("clearAll").onclick=()=>ask("Clear all hours?","Every pay period goes back to your usual hours and default extras. Settings stay.","Clear",()=>{H={};save();render();toast("Hours cleared");});
+  $("clearAll").onclick=()=>ask("Clear all hours?","Every week and pay period goes back to empty hours and default extras. Settings stay.","Clear",()=>{H={};save();render();toast("Hours cleared");});
   $("resetAll").onclick=()=>ask("Reset everything?","All settings and entered hours return to the original defaults. This can't be undone.","Reset",()=>{S={...DEFAULTS};H={};off=0;save();document.querySelectorAll("[data-k]").forEach(el=>el._load());dots();render();toast("Reset to defaults");});
 }
 
-function ask(title,msg,yes,fn){$("sheetMsg").innerHTML="";const b=document.createElement("b");b.textContent=title;$("sheetMsg").append(b,msg);$("sheetYes").textContent=yes;$("sheet").hidden=false;$("sheetYes").focus();$("sheetYes").onclick=()=>{$("sheet").hidden=true;fn();};}
+function ask(title,msg,yes,fn){$("sheetMsg").innerHTML="";const b=document.createElement("b");b.textContent=title;$("sheetMsg").append(b,msg);$("sheetYes").textContent=yes;$("sheet").hidden=false;anim($("sheet"),"sheet");$("sheetYes").focus();$("sheetYes").onclick=()=>{$("sheet").hidden=true;fn();};}
 $("sheetNo").onclick=()=>{$("sheet").hidden=true;};
 $("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").hidden=true;};
-let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600);}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;anim(t,"toast");clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1700);}
 
-function tab(n){$("v-calc").hidden=n!=="calc";$("v-set").hidden=n!=="set";$("t-calc").setAttribute("aria-selected",n==="calc");$("t-set").setAttribute("aria-selected",n==="set");window.scrollTo(0,0);}
+function tab(n){
+  if(($("tabs").dataset.t||"calc")===n)return;
+  $("tabs").dataset.t=n;
+  $("v-calc").hidden=n!=="calc";$("v-set").hidden=n!=="set";
+  $("t-calc").setAttribute("aria-selected",n==="calc");$("t-set").setAttribute("aria-selected",n==="set");
+  window.scrollTo(0,0);anim($(n==="calc"?"v-calc":"v-set"),"view-in");
+}
 $("t-calc").onclick=()=>tab("calc");$("t-set").onclick=()=>tab("set");
 
-bindCalc();bindSet();render();
+bindCalc();bindSet();render();anim($("v-calc"),"view-in");
+if(setupLoaded)setTimeout(()=>toast("Setup loaded"),300);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
