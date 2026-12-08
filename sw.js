@@ -1,5 +1,5 @@
 ﻿// Offline support: serve the app from cache, refresh it in the background when online.
-const CACHE = "nextpay-v3";
+const CACHE = "nextpay-v4";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

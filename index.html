@@ -372,15 +372,17 @@ function inputs(p){
 }
 const calcFor=(p,inp)=>calc(p.key.endsWith("w")?{...S,len:"7"}:S,inp);
 
-let shown=null,raf=0;
+let shown=null,raf=0,fin=0;
 function drawNet(v){const[w,d]=v.toFixed(2).split(".");$("net").innerHTML="$"+Number(w).toLocaleString("en-CA")+"<small>."+d+"</small>";}
 function countTo(to){
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf);clearTimeout(fin);
   const from=shown??0;shown=to;
   if(calm.matches||Math.abs(to-from)<.005){drawNet(to);return;}
   const t0=performance.now(),dur=650;
   const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);drawNet(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(tick);};
   raf=requestAnimationFrame(tick);
+  /* safety net: always land on the exact figure, even if frames are paused */
+  fin=setTimeout(()=>{cancelAnimationFrame(raf);drawNet(to);},dur+80);
 }
 
 function applyLook(){
@@ -415,13 +417,13 @@ function render(){
   $("shiftNote").hidden=!p.moved;
   if(p.moved)$("shiftNote").textContent="Moved earlier from "+fmt(p.moved.from,{weekday:"long",month:"short",day:"numeric"})+", which is "+p.moved.why+".";
   const empty=!(parseFloat(inp.hrs)>0);
-  if(empty){cancelAnimationFrame(raf);shown=0;$("net").innerHTML="$–<small>.––</small>";}else countTo(c.net);
+  if(empty){cancelAnimationFrame(raf);clearTimeout(fin);shown=0;$("net").innerHTML="$–<small>.––</small>";}else countTo(c.net);
   $("net").style.color=empty?"var(--sub)":"";
   $("netCap").textContent=empty?"Enter your hours to see your take-home pay":(wk?"This week's take-home":"Take-home pay")+" · from "+money(c.gross)+" gross";
   const parts=[["Take-home",c.net,"var(--green)"],["Income tax",c.tax,"var(--tax)"],["CPP",c.cpp,"var(--cpp)"],["EI",c.ei,"var(--ei)"]];
   const bar=$("split");
   if(bar.children.length!==4)bar.innerHTML=parts.map(([,,col])=>`<i style="background:${col}"></i>`).join("");
-  requestAnimationFrame(()=>parts.forEach(([,v],i)=>{bar.children[i].style.width=empty||!c.gross?"0%":(v/c.gross*100).toFixed(2)+"%";}));
+  setTimeout(()=>parts.forEach(([,v],i)=>{bar.children[i].style.width=empty||!c.gross?"0%":(v/c.gross*100).toFixed(2)+"%";}),20);
   $("key").innerHTML=parts.map(([n,v,col])=>`<span><b style="background:${col}"></b>${n}${empty||!c.gross?"":" "+Math.round(v/c.gross*100)+"%"}</span>`).join("");
   const row=(l,v,cls="",sub="",i=0)=>`<div class="row ${cls}" style="animation-delay:${i*28}ms"><span class="lab">${l}${sub?`<small>${sub}</small>`:""}</span><span class="val">${v}</span></div>`;
   const ln=[["Regular",money(c.reg),"",(parseFloat(inp.hrs)||0)+" h × "+money(+S.rate)]];
