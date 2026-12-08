@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Next Pay</title>
+<meta name="claude:search" content="An iPhone-style paycheque calculator for an hourly job in Ontario, Canada. Pay settings come preset; enter the hours for a pay period and it shows the take-home pay and exact pay date, with vacation pay, car allowance, income tax, CPP and EI. Clean iOS look with grouped lists, a tab bar, dark mode, customizable settings, a shareable setup link and reset options."><meta name="apple-mobile-web-app-title" content="Next Pay">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+/* VOICE everyday money tool, calm and exact, like a built-in iOS app
+   IDEA the iOS Wallet / Health summary card: one big figure, grouped inset lists
+   PICTURE the take-home figure drawn large over a split bar of where the gross goes
+   COLOUR system grouped grey ground, white cards, iOS green for take-home, blue accent (user can change)
+   TYPE system SF Pro stack, Inter fallback
+   LAYOUT one column phone app with bottom tab bar; on wide screens the result card sits beside the inputs */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#c6c6c8,#38383a);--fill:light-dark(#e9e9ee,#2c2c2e);--acc:#007aff;--green:light-dark(#248a3d,#30d158);--tax:light-dark(#ff9500,#ff9f0a);--cpp:light-dark(#af52de,#bf5af2);--ei:light-dark(#5ac8fa,#64d2ff);--red:light-dark(#ff3b30,#ff453a);--bar:light-dark(rgba(249,249,249,.86),rgba(22,22,24,.86))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+main{max-width:1000px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;font-weight:700;margin:8px 4px 2px}
+.lede{color:var(--sub);margin:0 4px 18px;font-size:15px}
+h2{font-size:13px;font-weight:400;color:var(--sub);margin:22px 16px 7px;text-transform:none}
+.grid{display:grid;gap:0 24px}
+@media(min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.stick{position:sticky;top:16px}}
+@media(max-width:759px){#v-calc .grid{display:flex;flex-direction:column}#v-calc .grid>div{display:contents}.o1{order:1}.o2{order:2;margin-top:22px}.o3{order:3}.o4{order:4}}
+.card{background:var(--card);border-radius:14px;overflow:hidden}
+.hero{padding:18px 18px 16px}
+.paydate{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pd-l{font-size:15px;color:var(--sub)}
+.pd-d{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.pill{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.big{font-size:clamp(46px,13vw,64px);font-weight:700;letter-spacing:-.03em;line-height:1;margin:18px 0 4px;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.5em;font-weight:600}
+.cap{font-size:15px;color:var(--sub)}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:16px 0 10px;background:var(--fill);gap:2px}
+.split i{display:block;height:100%;transition:width .35s ease}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub)}
+.key b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.note{font-size:13px;color:var(--sub);margin:8px 16px 0;line-height:1.4}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row .lab{flex:1}
+.row .lab small{display:block;font-size:13px;color:var(--sub)}
+.row .val{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.tot .lab,.row.tot .val{font-weight:600;color:var(--ink)}
+.row.net .val{color:var(--green);font-weight:700}
+.neg{color:var(--sub)}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:transparent;border:0;text-align:right;width:7.5em;padding:6px 0;outline:none}
+input[type=date]{width:auto;min-height:32px}
+input:focus{color:var(--acc)}
+.row:focus-within{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.unit{color:var(--sub);white-space:nowrap}
+.step{display:flex;background:var(--fill);border-radius:9px;overflow:hidden;flex:none}
+.step button{width:44px;height:34px;border:0;background:none;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.step button+button{border-left:.5px solid var(--sep)}
+.step button:active{background:var(--sep)}
+.hours{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.hours input{font-size:40px;font-weight:600;text-align:left;width:100%;letter-spacing:-.02em;padding:0;font-variant-numeric:tabular-nums}
+.hours .lab2{font-size:13px;color:var(--sub)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px}
+.nav button,.link{background:none;border:0;color:var(--acc);font:inherit;font-size:17px;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;border-radius:10px}
+.nav button:disabled{color:var(--sep)}
+.nav .mid{text-align:center;font-size:15px}
+.nav .mid b{display:block;font-size:17px;font-weight:600}
+.btn{display:block;width:100%;background:var(--card);border:0;color:var(--acc);font:inherit;font-size:17px;min-height:48px;padding:0 16px;text-align:left;cursor:pointer;position:relative}
+.btn+.btn::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.btn.danger{color:var(--red)}
+.btn:active{background:var(--fill)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;cursor:pointer;transition:background .2s;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+.sw:checked{background:#34c759}.sw:checked::after{transform:translateX(20px)}
+.dots{display:flex;gap:10px}
+.dots button{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px var(--card)}
+.dots button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+details summary{list-style:none;cursor:pointer;color:var(--acc);padding:12px 16px;min-height:44px}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{border-bottom:.5px solid var(--sep)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:0;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px);z-index:5}
+.tabs button{flex:0 1 200px;background:none;border:0;color:var(--sub);font:inherit;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--acc)}
+.tabs svg{width:26px;height:26px}
+[hidden]{display:none!important}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9;padding:24px}
+.alert{background:var(--bar);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:14px;width:270px;text-align:center;overflow:hidden}
+.alert p{margin:0;padding:18px 16px 16px;font-size:13px}
+.alert p b{display:block;font-size:17px;margin-bottom:4px}
+.alert .acts{display:flex;border-top:.5px solid var(--sep)}
+.alert .acts button{flex:1;min-height:44px;background:none;border:0;font:inherit;font-size:17px;color:var(--acc);cursor:pointer}
+.alert .acts button+button{border-left:.5px solid var(--sep);font-weight:600}
+.alert .acts .d{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;z-index:10;transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="v-calc">
+  <h1 id="appTitle">Next Pay</h1>
+  <p class="lede" id="lede">Enter your hours to see what lands in your account.</p>
+  <div class="grid">
+    <div class="stick">
+     <div class="o2">
+      <div class="card hero" aria-live="polite">
+        <div class="paydate">
+          <div><div class="pd-l">Pay date</div><div class="pd-d" id="pdDate">Fri, Dec 11, 2026</div></div>
+          <span class="pill" id="pdIn">In 3 days</span>
+        </div>
+        <div class="big" id="net">$0<small>.00</small></div>
+        <div class="cap" id="netCap">Take-home pay · from $0.00 gross</div>
+        <div class="split" id="split"></div>
+        <div class="key" id="key"></div>
+      </div>
+      <p class="note" id="shiftNote" hidden></p>
+     </div>
+     <div class="o4">
+      <h2>Breakdown</h2>
+      <div class="card" id="breakdown"></div>
+      <p class="note">An estimate using the CRA payroll formula for Ontario (2026 rates). Your real cheque can differ by a few cents.</p>
+     </div>
+    </div>
+    <div>
+     <div class="o1">
+      <h2 style="margin-top:4px">Pay period</h2>
+      <div class="card nav">
+        <button id="prev" aria-label="Previous pay period">‹</button>
+        <div class="mid"><b id="perRange">Nov 23 – Dec 6</b><span id="perTag" class="cap">Upcoming</span></div>
+        <button id="next" aria-label="Next pay period">›</button>
+      </div>
+      <h2>Hours worked this period</h2>
+      <div class="card">
+        <div class="hours">
+          <div style="flex:1"><input id="hrs" type="number" inputmode="decimal" min="0" step="0.25" placeholder="0" aria-label="Regular hours"><div class="lab2" id="hrsSub">regular hours × $18.25</div></div>
+          <div class="step"><button data-d="-1" aria-label="One hour less">−</button><button data-d="1" aria-label="One hour more">+</button></div>
+        </div>
+      </div>
+     </div>
+     <div class="o3">
+      <h2>Extras (optional)</h2>
+      <div class="card">
+        <label class="row"><span class="lab">Overtime hours<small id="otSub">at 1.5× rate</small></span><input id="ot" type="number" inputmode="decimal" min="0" step="0.25" placeholder="0"><span class="unit">h</span></label>
+        <label class="row"><span class="lab">Car allowance</span><span class="unit">$</span><input id="car" type="number" inputmode="decimal" min="0" step="0.01"></label>
+        <label class="row"><span class="lab">Stat holiday pay</span><span class="unit">$</span><input id="stat" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <label class="row"><span class="lab">Other earnings<small>bonus, tips on payroll</small></span><span class="unit">$</span><input id="oth" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      </div>
+      <div class="card" style="margin-top:22px">
+        <button class="btn" id="copy">Copy summary</button>
+        <button class="btn danger" id="clearPer">Reset this period</button>
+      </div>
+     </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-set" hidden>
+  <h1>Settings</h1>
+  <p class="lede">Your pay details come built in. Changes you make are saved on this device.</p>
+  <div class="grid">
+    <div>
+      <h2>Pay</h2>
+      <div class="card">
+        <label class="row"><span class="lab">Hourly rate</span><span class="unit">$</span><input data-k="rate" type="number" inputmode="decimal" step="0.01" min="0"></label>
+        <label class="row"><span class="lab">Vacation pay</span><input data-k="vacPct" type="number" inputmode="decimal" step="0.01" min="0"><span class="unit">%</span></label>
+        <label class="row"><span class="lab">Overtime multiplier</span><input data-k="otMult" type="number" inputmode="decimal" step="0.05" min="1"><span class="unit">×</span></label>
+        <label class="row"><span class="lab">Car allowance<small>default per period</small></span><span class="unit">$</span><input data-k="car" type="number" inputmode="decimal" step="0.01" min="0"></label>
+      </div>
+      <h2>Schedule</h2>
+      <div class="card">
+        <label class="row"><span class="lab">A past period ended</span><input data-k="anchor" type="date"></label>
+        <label class="row"><span class="lab">Paid after period ends</span><input data-k="payLag" type="number" inputmode="numeric" step="1" min="0"><span class="unit">days</span></label>
+        <label class="row"><span class="lab">Period length</span><select data-k="len"><option value="14">Every 2 weeks</option><option value="7">Every week</option></select></label>
+        <label class="row"><span class="lab">Pay early on holidays<small>moves weekend and bank-holiday pay dates to the business day before</small></span><input data-k="shift" type="checkbox" class="sw"></label>
+      </div>
+    </div>
+    <div>
+      <h2>Deductions · Ontario</h2>
+      <div class="card">
+        <label class="row"><span class="lab">Income tax</span><input data-k="doTax" type="checkbox" class="sw"></label>
+        <label class="row"><span class="lab">CPP</span><input data-k="doCpp" type="checkbox" class="sw"></label>
+        <label class="row"><span class="lab">EI</span><input data-k="doEi" type="checkbox" class="sw"></label>
+        <label class="row"><span class="lab">Federal claim (TD1)</span><span class="unit">$</span><input data-k="fedClaim" type="number" inputmode="numeric" step="1" min="0"></label>
+        <label class="row"><span class="lab">Ontario claim (TD1ON)</span><span class="unit">$</span><input data-k="onClaim" type="number" inputmode="numeric" step="1" min="0"></label>
+        <details>
+          <summary>Advanced rates</summary>
+          <label class="row"><span class="lab">CPP rate</span><input data-k="cppRate" type="number" inputmode="decimal" step="0.01"><span class="unit">%</span></label>
+          <label class="row"><span class="lab">CPP yearly exemption</span><span class="unit">$</span><input data-k="cppEx" type="number" inputmode="numeric" step="1"></label>
+          <label class="row"><span class="lab">EI rate</span><input data-k="eiRate" type="number" inputmode="decimal" step="0.01"><span class="unit">%</span></label>
+          <label class="row"><span class="lab">Canada employment amount</span><span class="unit">$</span><input data-k="cea" type="number" inputmode="numeric" step="1"></label>
+        </details>
+      </div>
+      <h2>Look</h2>
+      <div class="card">
+        <label class="row"><span class="lab">App name</span><input data-k="title" type="text" maxlength="24" style="width:9em"></label>
+        <div class="row"><span class="lab">Accent colour</span><div class="dots" id="dots"></div></div>
+      </div>
+      <h2>Share</h2>
+      <div class="card">
+        <button class="btn" id="shareSetup">Share my setup</button>
+      </div>
+      <p class="note">Makes a link that opens this app with your current settings on any phone. Hours are never included.</p>
+      <h2>Reset</h2>
+      <div class="card">
+        <button class="btn danger" id="clearAll">Clear all entered hours</button>
+        <button class="btn danger" id="resetAll">Reset everything to defaults</button>
+      </div>
+      <p class="note">Tip: open this page in Safari, tap Share, then Add to Home Screen. It works offline after that.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-calc" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5zM7 6v3h10V6zm0 6v2h2v-2zm4 0v2h2v-2zm4 0v6h2v-6zM7 16v2h2v-2zm4 0v2h2v-2z"/></svg>Calculate</button>
+  <button role="tab" id="t-set" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 2h3.4l.5 2.6 1.6.9 2.5-.9 1.7 2.9-2 1.8v1.8l2 1.8-1.7 2.9-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-2.9 2-1.8V9.3l-2-1.8 1.7-2.9 2.5.9 1.6-.9zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7"/></svg>Settings</button>
+</nav>
+<div class="sheet" id="sheet" hidden><div class="alert" role="alertdialog" aria-modal="true"><p id="sheetMsg"></p><div class="acts"><button id="sheetNo">Cancel</button><button id="sheetYes" class="d">Reset</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* ---- CALC START ---- */
+const DEFAULTS={rate:18.25,vacPct:4,otMult:1.5,car:27,anchor:"2026-11-22",payLag:5,len:"14",shift:true,doTax:true,doCpp:true,doEi:true,fedClaim:16452,onClaim:12989,cppRate:5.95,cppEx:3500,eiRate:1.63,cea:1501,title:"Next Pay",accent:"#007aff"};
+/* 2026 CRA payroll tables (T4127) */
+const FED={t:[0,58523,117045,181440,258482],r:[.14,.205,.26,.29,.33]};
+const ONT={t:[0,53891,107785,150000,220000],r:[.0505,.0915,.1116,.1216,.1316],sur1:5818,sur2:7446,red:300};
+const CPP_BASE_MAX=3519.45,EI_MAX=1123.07;
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+function bracket(tb,A){let i=0;while(i+1<tb.t.length&&A>tb.t[i+1])i++;let K=0;for(let j=1;j<=i;j++)K+=(tb.r[j]-tb.r[j-1])*tb.t[j];return{R:tb.r[i],K};}
+function ohp(A){if(A<=20000)return 0;if(A<=36000)return Math.min(300,.06*(A-20000));if(A<=48000)return Math.min(450,300+.06*(A-36000));if(A<=72000)return Math.min(600,450+.25*(A-48000));if(A<=200000)return Math.min(750,600+.25*(A-72000));return Math.min(900,750+.25*(A-200000));}
+function calc(s,inp){
+  const n=v=>Math.max(0,parseFloat(v)||0);
+  const P=+s.len===7?52:26;
+  const reg=r2(n(inp.hrs)*s.rate),ot=r2(n(inp.ot)*s.rate*s.otMult),stat=r2(n(inp.stat)),oth=r2(n(inp.oth)),car=r2(n(inp.car));
+  const vac=r2((reg+ot+stat)*s.vacPct/100);
+  const gross=r2(reg+ot+stat+vac+car+oth);
+  const cr=s.cppRate/100;
+  const cpp=s.doCpp?r2(Math.max(0,gross-s.cppEx/P)*cr):0;
+  const ei=s.doEi?r2(gross*s.eiRate/100):0;
+  let fed=0,prov=0;
+  if(s.doTax&&gross>0){
+    const F2=cr>0?cpp*(.01/cr):0;
+    const A=Math.max(0,P*(gross-F2));
+    const credBase=Math.min(P*cpp*(cr>.01?(cr-.01)/cr:0),CPP_BASE_MAX)+Math.min(P*ei,EI_MAX);
+    const f=bracket(FED,A),lo=FED.r[0];
+    const T3=f.R*A-f.K-lo*s.fedClaim-lo*credBase-lo*Math.min(A,s.cea);
+    fed=r2(Math.max(0,T3)/P);
+    const o=bracket(ONT,A),lp=ONT.r[0];
+    const T4=Math.max(0,o.R*A-o.K-lp*s.onClaim-lp*credBase);
+    const V1=Math.max(0,.2*(T4-ONT.sur1))+Math.max(0,.36*(T4-ONT.sur2));
+    const S=Math.min(T4+V1,Math.max(0,2*ONT.red-(T4+V1)));
+    prov=r2(Math.max(0,T4+V1-S+ohp(A))/P);
+  }
+  const tax=r2(fed+prov);
+  return{reg,ot,stat,oth,car,vac,gross,cpp,ei,fed,prov,tax,net:r2(gross-cpp-ei-tax)};
+}
+/* ---- CALC END ---- */
+
+const KEY="nextpay.v1";
+let S={...DEFAULTS},H={},off=0;
+try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,d.s||{});H=d.h||{};}catch(e){}
+/* A shared setup link (#setup=...) brings settings, never hours */
+try{const m=location.hash.match(/^#setup=([\w\-]+)/);if(m){const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));for(const k in j)if(k in DEFAULTS&&typeof j[k]===typeof DEFAULTS[k])S[k]=j[k];try{localStorage.setItem(KEY,JSON.stringify({s:S,h:H}));}catch(e){}history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>toast("Setup loaded"),300);}}catch(e){}
+delete S.usualHours;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:S,h:H}));}catch(e){}};
+const $=id=>document.getElementById(id);
+const money=v=>v.toLocaleString("en-CA",{style:"currency",currency:"CAD",currencyDisplay:"narrowSymbol"});
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,(b||1)-1,c||1);};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=(d,o)=>d.toLocaleDateString("en-CA",o);
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate());};
+
+function nthMon(y,m,k){const d=new Date(y,m,1);const f=(8-d.getDay())%7;return new Date(y,m,1+f+7*(k-1));}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da);}
+const hcache={};
+function holidays(y){
+  if(hcache[y])return hcache[y];
+  const m={};const put=(d,n)=>{while(m[ymd(d)]||d.getDay()===0||d.getDay()===6)d=add(d,1);m[ymd(d)]=n;};
+  const fixed=(mo,da,n)=>{const d=new Date(y,mo,da);m[ymd(d)]=m[ymd(d)]||n;if(d.getDay()%6===0)put(d,n+" (observed)");};
+  fixed(0,1,"New Year's Day");
+  m[ymd(nthMon(y,1,3))]="Family Day";
+  m[ymd(add(easter(y),-2))]="Good Friday";
+  let v=new Date(y,4,24);while(v.getDay()!==1)v=add(v,-1);m[ymd(v)]="Victoria Day";
+  fixed(6,1,"Canada Day");
+  m[ymd(nthMon(y,7,1))]="Civic Holiday";m[ymd(nthMon(y,8,1))]="Labour Day";m[ymd(nthMon(y,9,2))]="Thanksgiving";
+  fixed(11,25,"Christmas Day");fixed(11,26,"Boxing Day");
+  return hcache[y]=m;
+}
+const holName=d=>holidays(d.getFullYear())[ymd(d)];
+
+function period(k){
+  const len=+S.len||14,anchor=parse(S.anchor);
+  const t=today();
+  const payOf=end=>add(end,+S.payLag||0);
+  let i=Math.ceil((t-payOf(anchor))/864e5/len);
+  while(i>0&&payOf(add(anchor,(i-1)*len))>=t)i--;
+  while(payOf(add(anchor,i*len))<t)i++;
+  const idx=i+k,end=add(anchor,idx*len),start=add(end,-(len-1));
+  let pay=payOf(end),moved=null;
+  if(S.shift){let d=pay,why=null;while(d.getDay()===0||d.getDay()===6||holName(d)){why=why||holName(d)||(d.getDay()===0?"a Sunday":"a Saturday");d=add(d,-1);}if(+d!==+pay){moved={from:pay,why};pay=d;}}
+  return{idx,start,end,pay,moved,key:ymd(end)};
+}
+
+function inputs(p){const h=H[p.key]||{};return{hrs:h.hrs??"",ot:h.ot??"",car:h.car??S.car,stat:h.stat??"",oth:h.oth??""};}
+
+function render(){
+  document.documentElement.style.setProperty("--acc",S.accent);
+  $("appTitle").textContent=S.title||"Next Pay";document.title=S.title||"Next Pay";
+  const p=period(off),inp=inputs(p),c=calc(S,inp);
+  for(const k of["hrs","ot","car","stat","oth"])if(document.activeElement!==$(k))$(k).value=inp[k]===""?"":inp[k];
+  $("hrsSub").textContent="regular hours × "+money(+S.rate);
+  $("otSub").textContent="at "+S.otMult+"× rate";
+  $("pdDate").textContent=fmt(p.pay,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+  const days=Math.round((p.pay-today())/864e5);
+  $("pdIn").textContent=days===0?"Today":days===1?"Tomorrow":days>1?"In "+days+" days":Math.abs(days)+(days===-1?" day ago":" days ago");
+  $("perRange").textContent=fmt(p.start,{month:"short",day:"numeric"})+" – "+fmt(p.end,{month:"short",day:"numeric"});
+  $("perTag").textContent=off===0?"Upcoming pay":off>0?off+" period"+(off>1?"s":"")+" ahead":Math.abs(off)+" period"+(off<-1?"s":"")+" back";
+  $("prev").disabled=off<=-26;$("next").disabled=off>=26;
+  $("shiftNote").hidden=!p.moved;
+  if(p.moved)$("shiftNote").textContent="Moved earlier from "+fmt(p.moved.from,{weekday:"long",month:"short",day:"numeric"})+", which is "+p.moved.why+".";
+  const empty=!(parseFloat(inp.hrs)>0);
+  const [w,d]=c.net.toFixed(2).split(".");
+  $("net").innerHTML=empty?"$–<small>.––</small>":"$"+Number(w).toLocaleString("en-CA")+"<small>."+d+"</small>";
+  $("net").style.color=empty?"var(--sub)":"";
+  $("netCap").textContent=empty?"Enter your hours to see your take-home pay":"Take-home pay · from "+money(c.gross)+" gross";
+  const parts=[["Take-home",c.net,"var(--green)"],["Income tax",c.tax,"var(--tax)"],["CPP",c.cpp,"var(--cpp)"],["EI",c.ei,"var(--ei)"]];
+  $("split").innerHTML=c.gross>0?parts.map(([,v,col])=>`<i style="width:${(v/c.gross*100).toFixed(2)}%;background:${col}"></i>`).join(""):"";
+  $("key").innerHTML=parts.map(([n,v,col])=>`<span><b style="background:${col}"></b>${n} ${c.gross>0?Math.round(v/c.gross*100):0}%</span>`).join("");
+  const row=(l,v,cls="",sub="")=>`<div class="row ${cls}"><span class="lab">${l}${sub?`<small>${sub}</small>`:""}</span><span class="val">${v}</span></div>`;
+  const ln=[];
+  ln.push(row("Regular",money(c.reg),"",(parseFloat(inp.hrs)||0)+" h × "+money(+S.rate)));
+  if(c.ot)ln.push(row("Overtime",money(c.ot)));
+  if(c.stat)ln.push(row("Stat holiday",money(c.stat)));
+  ln.push(row("Vacation pay",money(c.vac),"",S.vacPct+"%"));
+  if(c.car)ln.push(row("Car allowance",money(c.car)));
+  if(c.oth)ln.push(row("Other",money(c.oth)));
+  ln.push(row("Gross pay",money(c.gross),"tot"));
+  ln.push(row("Income tax","−"+money(c.tax),"","Federal "+money(c.fed)+" · Ontario "+money(c.prov)));
+  ln.push(row("CPP","−"+money(c.cpp)));
+  ln.push(row("EI","−"+money(c.ei)));
+  ln.push(row("Net pay",money(c.net),"tot net"));
+  $("breakdown").innerHTML=empty?row("Your breakdown appears here once you enter hours","—"):ln.join("");
+  if(empty){$("split").innerHTML="";$("key").innerHTML=parts.map(([n,,col])=>`<span><b style="background:${col}"></b>${n}</span>`).join("");}
+  return{p,c};
+}
+
+function bindCalc(){
+  for(const k of["hrs","ot","car","stat","oth"])$(k).addEventListener("input",e=>{const p=period(off);H[p.key]={...inputs(p),[k]:e.target.value};save();render();});
+  document.querySelectorAll(".step button").forEach(b=>b.addEventListener("click",()=>{const p=period(off),i=inputs(p);const v=Math.max(0,(parseFloat(i.hrs)||0)+ +b.dataset.d);H[p.key]={...i,hrs:String(v)};save();render();}));
+  $("prev").onclick=()=>{off--;render();};$("next").onclick=()=>{off++;render();};
+  $("copy").onclick=async()=>{const{p,c}=render();const t=`${S.title||"Next Pay"}: ${money(c.net)} on ${fmt(p.pay,{weekday:"long",month:"long",day:"numeric",year:"numeric"})} (period ${fmt(p.start,{month:"short",day:"numeric"})}–${fmt(p.end,{month:"short",day:"numeric"})}). Gross ${money(c.gross)}, tax ${money(c.tax)}, CPP ${money(c.cpp)}, EI ${money(c.ei)}.`;try{await navigator.clipboard.writeText(t);toast("Copied");}catch(e){toast("Copy isn't allowed here");}};
+  $("clearPer").onclick=()=>ask("Reset this period?","Hours and extras for this pay period go back to your usual values.","Reset",()=>{delete H[period(off).key];save();render();toast("Period reset");});
+}
+
+const ACCENTS=["#007aff","#34c759","#ff9500","#ff2d55","#af52de","#5856d6","#30b0c7"];
+function bindSet(){
+  document.querySelectorAll("[data-k]").forEach(el=>{
+    const k=el.dataset.k;
+    const load=()=>{if(el.type==="checkbox")el.checked=!!S[k];else el.value=S[k];};load();el._load=load;
+    el.addEventListener(el.type==="checkbox"||el.tagName==="SELECT"||el.type==="date"?"change":"input",()=>{
+      if(el.type==="checkbox")S[k]=el.checked;
+      else if(el.type==="number"){const v=parseFloat(el.value);if(isNaN(v))return;S[k]=v;}
+      else if(el.type==="date"){if(!el.value)return;S[k]=el.value;}
+      else S[k]=el.value;
+      save();render();
+    });
+  });
+  const dots=()=>{$("dots").innerHTML=ACCENTS.map(c=>`<button style="background:${c}" aria-label="Accent ${c}" aria-pressed="${c===S.accent}" data-c="${c}"></button>`).join("");};
+  dots();$("dots").onclick=e=>{const c=e.target.dataset.c;if(c){S.accent=c;save();dots();render();}};
+  $("shareSetup").onclick=async()=>{
+    const diff={};for(const k in DEFAULTS)if(S[k]!==DEFAULTS[k])diff[k]=S[k];
+    const code=btoa(unescape(encodeURIComponent(JSON.stringify(diff)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    const url=location.origin+location.pathname+(Object.keys(diff).length?"#setup="+code:"");
+    try{if(navigator.share){await navigator.share({title:S.title||"Next Pay",url});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+    try{await navigator.clipboard.writeText(url);toast("Link copied");}catch(e){toast("Couldn't share here");}
+  };
+  $("clearAll").onclick=()=>ask("Clear all hours?","Every pay period goes back to your usual hours and default extras. Settings stay.","Clear",()=>{H={};save();render();toast("Hours cleared");});
+  $("resetAll").onclick=()=>ask("Reset everything?","All settings and entered hours return to the original defaults. This can't be undone.","Reset",()=>{S={...DEFAULTS};H={};off=0;save();document.querySelectorAll("[data-k]").forEach(el=>el._load());dots();render();toast("Reset to defaults");});
+}
+
+function ask(title,msg,yes,fn){$("sheetMsg").innerHTML="";const b=document.createElement("b");b.textContent=title;$("sheetMsg").append(b,msg);$("sheetYes").textContent=yes;$("sheet").hidden=false;$("sheetYes").focus();$("sheetYes").onclick=()=>{$("sheet").hidden=true;fn();};}
+$("sheetNo").onclick=()=>{$("sheet").hidden=true;};
+$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").hidden=true;};
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600);}
+
+function tab(n){$("v-calc").hidden=n!=="calc";$("v-set").hidden=n!=="set";$("t-calc").setAttribute("aria-selected",n==="calc");$("t-set").setAttribute("aria-selected",n==="set");window.scrollTo(0,0);}
+$("t-calc").onclick=()=>tab("calc");$("t-set").onclick=()=>tab("set");
+
+bindCalc();bindSet();render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
