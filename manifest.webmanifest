@@ -1,12 +1,12 @@
-{
+﻿{
   "name": "Next Pay",
   "short_name": "Next Pay",
   "description": "Enter your hours, see your take-home pay and pay date.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f2f7",
-  "theme_color": "#f2f2f7",
+  "background_color": "#0c0907",
+  "theme_color": "#0c0907",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },

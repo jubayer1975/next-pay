@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
 <title>Next Pay</title>
 <meta name="claude:search" content="An iPhone-style paycheque calculator for an hourly job in Ontario, Canada, in a frosted Liquid Glass look. Pay settings come preset; enter hours per week or per two-week period to see take-home pay and the exact pay date, with vacation pay, car allowance, income tax, CPP and EI. Animated, with dark mode, a glass transparency slider, customizable settings, a shareable setup link and resets.">
 <meta name="apple-mobile-web-app-title" content="Next Pay">
-<meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#05060a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c0907">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -21,12 +21,13 @@
    COLOUR soft ambient wash (accent + green + teal) behind white glass; dark is the same at night
    TYPE system SF Pro stack, SF Pro Rounded for figures
    LAYOUT one column phone app with floating capsule tab bar; two columns from 760px */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f7,#05060a);--card:light-dark(#ffffff,#1d1e24);--ink:light-dark(#0b0b0f,#f5f5f7);--sub:light-dark(#5f6068,#9c9ca6);--sep:light-dark(rgba(60,60,67,.18),rgba(235,235,245,.14));--fill:light-dark(rgba(118,118,128,.14),rgba(118,118,128,.28));--rim:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.13));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16));--shadow:light-dark(rgba(30,35,60,.14),rgba(0,0,0,.5));--acc:#007aff;--green:light-dark(#1f8a3b,#32d74b);--tax:light-dark(#f08c00,#ff9f0a);--cpp:light-dark(#a54bd6,#bf5af2);--ei:light-dark(#1ea7d8,#64d2ff);--red:light-dark(#e5372c,#ff453a);--op:58%;--spring:cubic-bezier(.34,1.45,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Permanent dark mode with a warm orange glow */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#0c0907;--card:#221a14;--ink:#f7f2ec;--sub:#a99d92;--sep:rgba(255,226,200,.12);--fill:rgba(160,130,110,.24);--rim:rgba(255,200,150,.14);--hi:rgba(255,220,190,.16);--shadow:rgba(0,0,0,.6);--acc:#ff9f0a;--glow:#ff8a1f;--green:#32d74b;--tax:#ffd60a;--cpp:#bf5af2;--ei:#64d2ff;--red:#ff453a;--op:58%;--spring:cubic-bezier(.34,1.45,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.amb{position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(42% 38% at 12% 8%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 70%),radial-gradient(40% 36% at 92% 30%,color-mix(in srgb,#34c759 34%,transparent),transparent 70%),radial-gradient(50% 40% at 30% 92%,color-mix(in srgb,#5ac8fa 32%,transparent),transparent 70%),radial-gradient(36% 30% at 85% 88%,color-mix(in srgb,#ff9f0a 22%,transparent),transparent 70%)}
+.amb{position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(46% 40% at 10% 6%,color-mix(in srgb,var(--glow) 34%,transparent),transparent 70%),radial-gradient(38% 34% at 94% 34%,color-mix(in srgb,#ff5e3a 16%,transparent),transparent 70%),radial-gradient(52% 40% at 28% 94%,color-mix(in srgb,#ffb340 18%,transparent),transparent 70%),radial-gradient(34% 28% at 88% 90%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%)}
 main{max-width:1000px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 110px) max(16px,env(safe-area-inset-left,0px))}
 h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;font-weight:700;margin:8px 4px 2px}
 .lede{color:var(--sub);margin:0 4px 14px;font-size:15px}
@@ -273,7 +274,7 @@ details[open] summary{border-bottom:.5px solid var(--sep)}
 <script>
 {
 /* ---- CALC START ---- */
-const DEFAULTS={rate:18.25,vacPct:4,otMult:1.5,car:27,anchor:"2026-11-22",payLag:5,len:"14",shift:true,doTax:true,doCpp:true,doEi:true,fedClaim:16452,onClaim:12989,cppRate:5.95,cppEx:3500,eiRate:1.63,cea:1501,title:"Next Pay",accent:"#007aff",view:"bi",glass:40};
+const DEFAULTS={rate:18.25,vacPct:4,otMult:1.5,car:27,anchor:"2026-11-22",payLag:5,len:"14",shift:true,doTax:true,doCpp:true,doEi:true,fedClaim:16452,onClaim:12989,cppRate:5.95,cppEx:3500,eiRate:1.63,cea:1501,title:"Next Pay",accent:"#ff9f0a",view:"bi",glass:40};
 /* 2026 CRA payroll tables (T4127) */
 const FED={t:[0,58523,117045,181440,258482],r:[.14,.205,.26,.29,.33]};
 const ONT={t:[0,53891,107785,150000,220000],r:[.0505,.0915,.1116,.1216,.1316],sur1:5818,sur2:7446,red:300};
@@ -312,6 +313,8 @@ function calc(s,inp){
 const KEY="nextpay.v1";
 let S={...DEFAULTS},H={},off=0;
 try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");Object.assign(S,d.s||{});H=d.h||{};}catch(e){}
+/* move phones still on the old blue default over to the new orange theme */
+if(!S.theme2){if(S.accent==="#007aff")S.accent=DEFAULTS.accent;S.theme2=true;}
 let setupLoaded=false;
 /* A shared setup link (#setup=...) brings settings, never hours */
 try{const m=location.hash.match(/^#setup=([\w\-]+)/);if(m){const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));for(const k in j)if(k in DEFAULTS&&typeof j[k]===typeof DEFAULTS[k])S[k]=j[k];try{localStorage.setItem(KEY,JSON.stringify({s:S,h:H}));}catch(e){}history.replaceState(null,"",location.pathname+location.search);setupLoaded=true;}}catch(e){}
@@ -451,7 +454,7 @@ function bindCalc(){
   $("clearPer").onclick=()=>ask(weekly()?"Reset this week?":"Reset this period?","Hours and extras go back to empty and default values.","Reset",()=>{delete H[cur().key];save();render();toast("Reset");});
 }
 
-const ACCENTS=["#007aff","#34c759","#ff9500","#ff2d55","#af52de","#5856d6","#30b0c7"];
+const ACCENTS=["#ff9f0a","#ff6a3d","#ffcc00","#ff375f","#32d74b","#0a84ff","#bf5af2"];
 function bindSet(){
   document.querySelectorAll("[data-k]").forEach(el=>{
     const k=el.dataset.k;

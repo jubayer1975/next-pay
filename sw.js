@@ -1,7 +1,7 @@
 ﻿// Offline support.
 // The page itself: network first (so updates show right away), saved copy when offline.
 // Icons and other files: saved copy first, refreshed in the background.
-const CACHE = "nextpay-v5";
+const CACHE = "nextpay-v6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 const fresh = r => fetch(new Request(r, { cache: "no-cache" }));
 const keyOf = req => { const u = new URL(req.url); u.search = ""; return u.href; };
